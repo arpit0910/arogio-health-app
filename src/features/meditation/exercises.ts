@@ -27,30 +27,87 @@ export type Exercise = {
   repeat?: number;
 };
 
+export const extraYogaExercises: Exercise[] = [
+  {
+    id: 'yoga-morning', section: 'yoga', title: 'Morning Surya Flow',
+    sanskritName: 'Surya Namaskara (Gentle)',
+    difficulty: 'beginner',
+    imageUrl: 'posture:standing',
+    thumbnailVariant: 'evening-yoga',
+    description: '4 minutes · Energize your spine, chest, and legs',
+    preparation: 'Stand on a mat or firm floor with feet hip-width apart. Move smoothly with your breath and bend your knees whenever needed.',
+    impact: 'Warms up major joints, improves circulation, and wakes up your posture for the day.',
+    steps: [
+      { title: 'Mountain & Breath', sanskritName: 'Tadasana', phase: 'warmup', imageUrl: 'posture:standing', instruction: 'Stand tall, palms together at your heart. Take 3 slow breaths as you ground both feet.', seconds: 40 },
+      { title: 'Upward Salute', sanskritName: 'Urdhva Hastasana', phase: 'warmup', imageUrl: 'posture:standing', instruction: 'Inhale and sweep both arms overhead. Gently lengthen your sides without straining your neck.', seconds: 45 },
+      { title: 'Standing Forward Fold', sanskritName: 'Uttanasana', phase: 'main', imageUrl: 'posture:standing', instruction: 'Exhale, hinge at your hips, and bend your knees softly so your belly rests toward your thighs.', seconds: 50 },
+      { title: 'Cat-Cow Flow', sanskritName: 'Marjaryasana-Bitilasana', phase: 'main', imageUrl: 'posture:kneeling', instruction: 'Come to hands and knees. Inhale to lift your chest, exhale to round your back gently.', seconds: 60 },
+      { title: 'Child’s Pose Rest', sanskritName: 'Balasana', phase: 'cooldown', imageUrl: 'posture:floor', instruction: 'Sit back toward your heels, rest your forehead down, and breathe into your upper back.', seconds: 45 },
+    ],
+  },
+  {
+    id: 'yoga-desk-relief', section: 'yoga', title: 'Desk & Neck Relief',
+    sanskritName: 'Skandha & Griva Sanchalana',
+    difficulty: 'gentle',
+    imageUrl: 'posture:chair',
+    description: '3 minutes · Release neck, shoulder, and upper-back tension',
+    preparation: 'Sit tall on a chair or mat with your shoulders relaxed away from your ears.',
+    impact: 'Eases stiffness from screen time and long hours of sitting.',
+    steps: [
+      { title: 'Neck Side Stretch', phase: 'warmup', imageUrl: 'posture:chair', instruction: 'Gently tilt your right ear toward your right shoulder for 20 seconds, then switch sides.', seconds: 45 },
+      { title: 'Shoulder Rolls', phase: 'main', imageUrl: 'posture:chair', instruction: 'Roll both shoulders slowly up, back, and down 5 times, then reverse direction.', seconds: 45 },
+      { title: 'Seated Eagle Arms', sanskritName: 'Garudasana Arms', phase: 'main', imageUrl: 'posture:seated', instruction: 'Cross your elbows in front of you and lift your forearms gently to open between the shoulder blades.', seconds: 45 },
+      { title: 'Seated Twist', sanskritName: 'Ardha Matsyendrasana (Seated)', phase: 'cooldown', imageUrl: 'posture:seated', instruction: 'Inhale to lengthen your spine, exhale to turn gently right for 20 seconds, then left.', seconds: 45 },
+    ],
+  },
+];
+
 export const yogaExercises = [
   {
     id: 'yoga-chair', section: 'yoga', title: 'Seated yoga reset',
+    difficulty: 'gentle',
+    imageUrl: 'posture:chair',
     description: 'A chair-based practice with small, unhurried movements.',
     preparation: 'Sit on a sturdy chair with both feet on the floor. Keep the movements small and comfortable, and skip any step you prefer.',
     steps: [
-      { title: 'Settle in', instruction: 'Rest your hands on your thighs and notice the support of the chair.', seconds: 30 },
-      { title: 'Soften your shoulders', instruction: 'Gently lift your shoulders, then let them settle. Repeat at your own pace or stay still.', seconds: 45 },
-      { title: 'Reach and return', instruction: 'Reach one hand forward within a comfortable range, then bring it back. Try the other side if you like.', seconds: 45 },
-      { title: 'Rest here', instruction: 'Bring both hands back to your thighs and let your breathing settle naturally.', seconds: 30 },
+      { title: 'Settle in', phase: 'warmup', instruction: 'Rest your hands on your thighs and notice the support of the chair.', seconds: 30 },
+      { title: 'Soften your shoulders', phase: 'main', instruction: 'Gently lift your shoulders, then let them settle. Repeat at your own pace or stay still.', seconds: 45 },
+      { title: 'Reach and return', phase: 'main', instruction: 'Reach one hand forward within a comfortable range, then bring it back. Try the other side if you like.', seconds: 45 },
+      { title: 'Rest here', phase: 'cooldown', instruction: 'Bring both hands back to your thighs and let your breathing settle naturally.', seconds: 30 },
     ],
   },
   {
     id: 'yoga-evening', section: 'yoga', title: 'Gentle evening yoga',
+    difficulty: 'gentle',
+    imageUrl: 'posture:floor',
+    thumbnailVariant: 'evening-yoga',
     description: 'Seated stretches followed by a quiet pause.',
     preparation: 'Sit comfortably with both feet supported. Move only as far as feels easy, and breathe naturally throughout.',
     steps: [
-      { title: 'Find your seat', instruction: 'Sit upright without stiffening. Rest your hands loosely on your thighs.', seconds: 30 },
-      { title: 'Open and close your hands', instruction: 'Slowly spread your fingers and relax them. Let your shoulders stay easy.', seconds: 45 },
-      { title: 'Lengthen gently', instruction: 'Imagine the crown of your head lifting slightly. Relax and return to your usual posture.', seconds: 45 },
-      { title: 'Finish with stillness', instruction: 'Stay seated and notice your natural breathing for a moment.', seconds: 60 },
+      { title: 'Find your seat', phase: 'warmup', instruction: 'Sit upright without stiffening. Rest your hands loosely on your thighs.', seconds: 30 },
+      { title: 'Open and close your hands', phase: 'main', instruction: 'Slowly spread your fingers and relax them. Let your shoulders stay easy.', seconds: 45 },
+      { title: 'Lengthen gently', phase: 'main', instruction: 'Imagine the crown of your head lifting slightly. Relax and return to your usual posture.', seconds: 45 },
+      { title: 'Finish with stillness', phase: 'cooldown', instruction: 'Stay seated and notice your natural breathing for a moment.', seconds: 60 },
     ],
   },
 ] satisfies Exercise[];
+
+export const extraMeditationExercises: Exercise[] = [
+  {
+    id: 'box-breathing', section: 'breathing', title: 'Box breathing (4-4-4-4)',
+    difficulty: 'gentle',
+    description: '2 minutes · Steady rhythmic breathing for calm focus',
+    preparation: 'Sit upright with your shoulders relaxed. Keep every inhale and exhale soft — skip the hold if it ever feels uncomfortable.',
+    impact: 'Calms your nervous system and steadies your heart rate within 2 minutes.',
+    repeat: 8,
+    steps: [
+      { title: 'Breathe in', instruction: 'Inhale smoothly through your nose for 4 seconds.', seconds: 4 },
+      { title: 'Hold gently', instruction: 'Pause softly with full lungs for 4 seconds.', seconds: 4 },
+      { title: 'Breathe out', instruction: 'Exhale slowly through your nose or mouth for 4 seconds.', seconds: 4 },
+      { title: 'Rest empty', instruction: 'Rest softly before the next inhale for 4 seconds.', seconds: 4 },
+    ],
+  },
+];
 
 export const exercises: Exercise[] = [
   {

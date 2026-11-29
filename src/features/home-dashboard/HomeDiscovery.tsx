@@ -34,21 +34,43 @@ function HomeProviderCard({ entry, specialist = false }: { entry: CareEntry; spe
     setError('');
     void Linking.openURL(url).catch(() => setError('Could not open this action. View details for contact information.'));
   }
-  return <View style={[s.provider, specialist && { width: 270 }, { backgroundColor: c.surface, borderColor: c.border }]}>
+  return <View style={[s.provider, specialist && s.specialistCard, { backgroundColor: c.surface, borderColor: c.border }]}>
     <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('View details')}: ${name}`} onPress={() => router.push(careRoute(entry))} style={s.providerHeading}>
-      <ProviderArtwork entry={entry} style={specialist ? { width: 56, height: 56, borderRadius: 28 } : undefined} />
-      <View style={s.copy}>{!!entry.details.providerType && <Text style={[typeStyles.label, { color: c.primary }]}>{entry.details.providerType}</Text>}<Text style={[typeStyles.title, { color: c.ink }]} numberOfLines={2}>{name}</Text><Text style={[typeStyles.detail, { color: c.secondary }]} numberOfLines={2}>{entry.details.specialties.join(', ') || entry.city}</Text><Text style={[typeStyles.detail, { color: c.muted }]} numberOfLines={2}>{address}</Text></View>
+      <ProviderArtwork entry={entry} style={specialist ? { width: 56, height: 56, borderRadius: 28 } : { width: 56, height: 56, borderRadius: 14 }} />
+      <View style={s.providerInfo}>
+        {!!entry.details.providerType && (
+          <View style={[s.typeBadge, { backgroundColor: c.mintSurface }]}>
+            <Text numberOfLines={1} style={[typeStyles.label, { color: c.primaryPressed, fontSize: 11, lineHeight: 15 }]}>{entry.details.providerType}</Text>
+          </View>
+        )}
+        <Text style={[typeStyles.title, { color: c.ink, fontSize: 16, lineHeight: 22 }]} numberOfLines={2}>{name}</Text>
+        <Text style={[typeStyles.detail, { color: c.secondary }]} numberOfLines={1}>{entry.details.specialties.join(' · ') || entry.city}</Text>
+        <View style={s.addressRow}>
+          <AppIcon name="location" size={13} color={c.muted} />
+          <Text style={[typeStyles.detail, { color: c.muted, flex: 1 }]} numberOfLines={2}>{address}</Text>
+        </View>
+      </View>
     </TouchTarget>
-    <View style={s.tags}>{entry.details.specialties.slice(0, 2).map(text => <Text key={text} style={[typeStyles.label, s.tag, { backgroundColor: c.subtle, color: c.primary }]}>{text}</Text>)}</View>
-    <View style={s.providerActions}>
-      {phone && <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('Call')}: ${name}`} onPress={() => open(phone)} style={[s.providerAction, { backgroundColor: c.subtle }]}>
-        <AppIcon name="phone" size={17} color={c.primary} /><Text style={[typeStyles.label, { color: c.primary }]}>{t('Call')}</Text>
-      </TouchTarget>}
-      {directions && <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('Directions')}: ${name}`} onPress={() => open(directions)} style={[s.providerAction, { backgroundColor: c.subtle }]}>
-        <AppIcon name="directions" size={17} color={c.primary} /><Text style={[typeStyles.label, { color: c.primary }]}>{t('Directions')}</Text>
-      </TouchTarget>}
-      <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('View details')}: ${name}`} onPress={() => router.push(careRoute(entry))} style={[s.providerAction, { backgroundColor: c.primary }]}>
-        <Text style={[typeStyles.label, { color: c.onPrimary }]}>{t('View details')}</Text>
+    <View style={s.actionGroup}>
+      {(phone || directions) && (
+        <View style={s.providerActions}>
+          {phone && (
+            <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('Call')}: ${name}`} onPress={() => open(phone)} style={[s.providerAction, { backgroundColor: c.subtle, borderColor: c.border }]}>
+              <AppIcon name="phone" size={16} color={c.primaryPressed} />
+              <Text numberOfLines={1} style={[typeStyles.label, { color: c.primaryPressed }]}>{t('Call')}</Text>
+            </TouchTarget>
+          )}
+          {directions && (
+            <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('Directions')}: ${name}`} onPress={() => open(directions)} style={[s.providerAction, { backgroundColor: c.subtle, borderColor: c.border }]}>
+              <AppIcon name="directions" size={16} color={c.primaryPressed} />
+              <Text numberOfLines={1} style={[typeStyles.label, { color: c.primaryPressed }]}>{t('Directions')}</Text>
+            </TouchTarget>
+          )}
+        </View>
+      )}
+      <TouchTarget accessibilityRole="button" accessibilityLabel={`${t('View details')}: ${name}`} onPress={() => router.push(careRoute(entry))} style={[s.detailsBtn, { backgroundColor: c.primary }]}>
+        <Text numberOfLines={1} style={[typeStyles.label, { color: c.onPrimary }]}>{t('View details')}</Text>
+        <AppIcon name="right" size={14} color={c.onPrimary} />
       </TouchTarget>
     </View>
     {!!error && <Text accessibilityRole="alert" style={[typeStyles.detail, { color: c.error }]}>{t(error)}</Text>}
@@ -84,7 +106,15 @@ export function HomeGuides() {
 const s = StyleSheet.create({
   heading: { flexDirection: 'row', alignItems: 'center', gap: 6 }, copy: { flex: 1, minWidth: 0 }, textAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
   state: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, minHeight: 98 },
-  provider: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 10 }, providerHeading: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, tag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }, providerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, providerAction: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
-  filter: { flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 14, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth }, article: { flexDirection: 'row', padding: 16, gap: 10, borderRadius: 20 },
+  provider: { borderRadius: 20, borderWidth: 1, padding: 16, gap: 12, justifyContent: 'space-between' },
+  specialistCard: { width: 288 },
+  providerHeading: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  providerInfo: { flex: 1, minWidth: 0, gap: 4 },
+  typeBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+  addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginTop: 2 },
+  actionGroup: { gap: 8 },
+  providerActions: { flexDirection: 'row', gap: 8 },
+  providerAction: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, minHeight: 40, borderRadius: 12, borderWidth: 1 },
+  detailsBtn: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, minHeight: 40, borderRadius: 12 },
+  filter: { flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, minHeight: 38, borderRadius: 24, borderWidth: 1 }, article: { flexDirection: 'row', padding: 16, gap: 10, borderRadius: 20 },
 });

@@ -10,7 +10,7 @@ import { Button } from '../../components/ui/Button';
 import { usePalette } from '../../theme/AppearanceProvider';
 import { fonts, ui } from '../../theme/tokens';
 import { useTranslation } from '../../localization/LanguageProvider';
-import { clockTime, exerciseDuration, exercisePosition, type Exercise } from './exercises';
+import { clockTime, exerciseDuration, exercisePosition, exercises as builtinExercises, extraMeditationExercises, extraYogaExercises, yogaExercises as builtinYoga, type Exercise } from './exercises';
 import { PracticeAudio } from './PracticeAudio';
 import { AffirmationsSection } from './AffirmationsSection';
 import { availablePractices, catalogExercise, loadMeditationItem } from './catalog';
@@ -48,9 +48,10 @@ export function MeditationScreen() {
     staleTime: 0,
   });
   useEffect(() => {
+    const builtin = [...extraYogaExercises, ...builtinYoga, ...extraMeditationExercises, ...builtinExercises].find(item => item.id === practice);
     const exercise = direct.isSuccess && !direct.isFetching && direct.data.id === practice && direct.data.kind === 'practice'
       ? catalogExercise(direct.data, language === 'hi')
-      : practice === 'breathing' ? practices.find(item => item.section === 'breathing') : undefined;
+      : builtin ?? (practice === 'breathing' ? practices.find(item => item.section === 'breathing') : undefined);
     if (!exercise) return;
     const timer = setTimeout(() => {
       setAttempt(null);
@@ -125,12 +126,25 @@ export function MeditationScreen() {
     }
   }
 
+  const jumpStep = useCallback((delta: -1 | 1) => {
+    if (!selected || !selected.steps.length) return;
+    const totalSteps = selected.steps.length;
+    const currentIdx = position ? Math.min(totalSteps - 1, Math.max(0, selected.steps.indexOf(position.step))) : 0;
+    const targetIdx = Math.max(0, Math.min(totalSteps - 1, currentIdx + delta));
+    const offset = selected.steps.slice(0, targetIdx).reduce((sum, st) => sum + st.seconds, 0);
+    clock.current.elapsed = offset;
+    if (clock.current.started) clock.current.started = Date.now();
+    setElapsed(offset);
+  }, [selected, position]);
+
   function leavePractice() {
     choose(null);
     if (returnPath) router.navigate(returnPath);
   }
 
-  if (practice && practice !== 'breathing' && selected?.id !== practice) {
+  const allBuiltin = useMemo(() => [...extraYogaExercises, ...builtinYoga, ...extraMeditationExercises, ...builtinExercises], []);
+  const isBuiltin = Boolean(practice && allBuiltin.some(item => item.id === practice));
+  if (practice && !isBuiltin && selected?.id !== practice) {
     const pending = direct.isFetching || (direct.isSuccess && direct.data.kind === 'practice');
     return <AppScreen back title={tr('Practice')}>
       {pending ? <ActivityIndicator accessibilityLabel={tr('Loading meditation library')} /> : <>
@@ -192,9 +206,27 @@ export function MeditationScreen() {
           {tr(complete ? 'Practice complete' : running ? 'In progress' : 'Paused')}
           {!complete && position?.step.phase ? ` · ${tr(position.step.phase === 'warmup' ? 'Warm-up' : position.step.phase === 'cooldown' ? 'Cool-down' : 'Main posture')}` : ''}
         </Text>
-        <Text accessibilityLabel={`${tr('Time remaining')}: ${clockTime(duration - elapsed)}`} style={s.timer}>{clockTime(duration - elapsed)}</Text>
-        <Text accessibilityLiveRegion="polite" accessibilityRole="header" style={a.sectionTitle}>{tr(complete ? 'Take a moment' : position?.step.title ?? '')}</Text>
+        <View style={s.progressTrack}>
+          <View style={[s.progressFill, { width: `${duration ? Math.min(100, Math.round((elapsed / duration) * 100)) : 0}%` }]} />
+        </View>
+        <Text accessibilityLabel={`${tr('Time remaining')}: ${clockTime(duration - elapsed)}`} style={[s.timer, s.center]}>{clockTime(duration - elapsed)}</Text>
+        {!complete && selected.steps.length > 1 && position && (
+          <Text style={s.status}>
+            {`${tr('Step')} ${Math.max(1, selected.steps.indexOf(position.step) + 1)} / ${selected.steps.length}`}
+          </Text>
+        )}
+        <Text accessibilityLiveRegion="polite" accessibilityRole="header" style={[a.sectionTitle, s.center]}>{tr(complete ? 'Take a moment' : position?.step.title ?? '')}</Text>
         <Text style={[a.subtitle, s.center]}>{tr(complete ? 'Notice how you feel. Return to your day whenever you are ready.' : position?.step.instruction ?? '')}</Text>
+        {!complete && selected.steps.length > 1 && !selected.repeat && (
+          <View style={s.stepNav}>
+            <View style={{ flex: 1 }}>
+              <Button title={tr('Previous step')} variant="secondary" disabled={!position || selected.steps.indexOf(position.step) <= 0} onPress={() => jumpStep(-1)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button title={tr('Next step')} variant="secondary" disabled={!position || selected.steps.indexOf(position.step) >= selected.steps.length - 1} onPress={() => jumpStep(1)} />
+            </View>
+          </View>
+        )}
         {!!position?.step.impact && !complete && (
           <View style={s.impactBox}>
             <Text style={s.impactLabel}>{tr('Impact on body')}</Text>
@@ -298,6 +330,9 @@ const useStyles = () => {
     session: { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: 20, padding: 18, gap: 14 },
     status: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 20, color: c.muted, textAlign: 'center' },
     timer: { fontFamily: fonts.semibold, fontSize: 48, lineHeight: 64, color: c.ink, fontVariant: ['tabular-nums'] },
+    progressTrack: { height: 7, borderRadius: 4, backgroundColor: c.subtle, overflow: 'hidden' },
+    progressFill: { height: '100%', backgroundColor: c.primary, borderRadius: 4 },
+    stepNav: { flexDirection: 'row', gap: 10 },
     center: { textAlign: 'center' },
     guide: { paddingVertical: 16, borderBottomWidth: 1, borderColor: c.border, gap: 6 },
     guideTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 24, color: c.ink },

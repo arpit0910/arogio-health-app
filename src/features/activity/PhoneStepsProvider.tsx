@@ -44,6 +44,11 @@ function PhoneSession({ children, owner }: PropsWithChildren<{ owner: string | n
           const cutoff = addDays(localDay(), -29);
           const totals = Object.fromEntries(Object.entries(parsed.totals ?? {}).filter(([day, count]) => validDay(day) && day >= cutoff && day <= localDay() && Number.isInteger(count) && count >= 0));
           apply({ enabled: parsed.enabled === true, totals }, false);
+        } else if (owner && Platform.OS === 'android') {
+          // Auto-enable background step counting when motion permission is already granted.
+          const sensor = await phoneSensorState(false).catch(() => ({ available: false, granted: false }));
+          if (!alive.current) return;
+          if (sensor.available && sensor.granted) apply({ enabled: true, totals: {} });
         }
       } catch { if (alive.current) setStatus('Phone step preferences could not be restored. You can still enter activity totals.'); }
       finally { if (alive.current) { hydrated.current = true; setReady(true); } }

@@ -48,8 +48,10 @@ export function LaunchArtwork({ motion = false, step = 0, onNext, onSkip, onSign
     <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[s.content, step === 0 && s.firstContent, step === 2 && { gap: 12, paddingVertical: 8 }, compact && { gap: 14, paddingTop: 8 }]}>
       {step === 0 ? <>
         <Animated.View style={[s.heroHalo, { backgroundColor: c.mintSurface, transform: [{ scale: sway.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] }) }] }]}>
-          <View style={[s.heroBadge, { backgroundColor: c.surface, borderColor: c.border }]}>
-            <FigmaAsset screen="3:462" name="imgSvg2" width={96} height={96} />
+          <View style={[s.heroRing, { borderColor: c.border }]}>
+            <View style={[s.heroBadge, { backgroundColor: c.surface, borderColor: c.border }]}>
+              <FigmaAsset screen="3:462" name="imgSvg2" width={88} height={88} />
+            </View>
           </View>
         </Animated.View>
         <View style={s.message}>
@@ -58,10 +60,17 @@ export function LaunchArtwork({ motion = false, step = 0, onNext, onSkip, onSign
           </View>
           <Text accessibilityRole="header" style={[s.wordmark, { color: c.ink }]}>Arogio</Text>
           <Text style={[s.firstSubtitle, { color: c.muted }]}>{t('Your Health Companion')}</Text>
+          <View style={s.highlights}>
+            {(['Care Directory', 'Daily Vitals', 'Yoga & Calm'] as const).map(label => (
+              <View key={label} style={[s.highlightChip, { backgroundColor: c.surface, borderColor: c.border }]}>
+                <Text style={[s.highlightText, { color: c.primaryPressed }]}>{t(label)}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       </> : <>
         <View style={[s.orbitCard, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <LaunchOrbit step={step} size={Math.min(size, 280)} motion={motion} />
+          <LaunchOrbit step={step} size={Math.min(size, 320)} motion={motion} />
         </View>
         <View style={[s.message, step === 2 && { gap: 8 }]}>
           <Text accessibilityRole="header" style={[s.headline, compact && { fontSize: 24, lineHeight: 32 }, { color: c.ink }]}>
@@ -92,9 +101,13 @@ const s = StyleSheet.create({
   skipText: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
   content: { flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', gap: 24, paddingHorizontal: 24, paddingVertical: 16 },
   firstContent: { justifyContent: 'center', gap: 24, paddingBottom: 32 },
-  heroHalo: { width: 176, height: 176, borderRadius: 88, alignItems: 'center', justifyContent: 'center' },
+  heroHalo: { width: 196, height: 196, borderRadius: 98, alignItems: 'center', justifyContent: 'center' },
+  heroRing: { width: 162, height: 162, borderRadius: 48, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.45)' },
   heroBadge: { width: 132, height: 132, borderRadius: 36, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  orbitCard: { borderRadius: 28, borderWidth: 1, padding: 16, alignItems: 'center', justifyContent: 'center' },
+  orbitCard: { borderRadius: 24, borderWidth: 1, padding: 14, alignItems: 'center', justifyContent: 'center', width: '100%' },
+  highlights: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 },
+  highlightChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1 },
+  highlightText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
   message: { alignItems: 'center', gap: 10, width: '100%' },
   pill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20 },
   pillText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 0.3 },

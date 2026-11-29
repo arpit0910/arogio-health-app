@@ -22,14 +22,14 @@ import { HomeRoutines } from './HomeRoutines';
 import { HomeCareDiscovery, HomeGuides } from './HomeDiscovery';
 
 const actions = [
-  { title: 'Hospitals', icon: 'hospital', path: '/hospitals', tone: 'mint' },
-  { title: 'Doctors', icon: 'stethoscope', path: '/doctors', tone: 'blue' },
-  { title: 'Blood Banks', icon: 'blood', path: '/blood-banks', tone: 'rose' },
-  { title: 'Medicines', icon: 'medicalCase', path: '/medicine-library', tone: 'pale' },
-  { title: 'Jeeva AI', icon: 'robot', path: '/jeeva', tone: 'brand' },
-  { title: 'Articles', icon: 'book', path: '/articles', tone: 'mint' },
-  { title: 'Health Tips', icon: 'leaf', path: '/explore', tone: 'neutral' },
-  { title: 'Activity', icon: 'trend', path: '/activity', tone: 'blue' },
+  { title: 'Hospitals', subtitle: 'Nearby clinics', icon: 'hospital', path: '/hospitals', tone: 'mint' },
+  { title: 'Doctors', subtitle: 'Specialists', icon: 'stethoscope', path: '/doctors', tone: 'blue' },
+  { title: 'Blood Banks', subtitle: 'Urgent donors', icon: 'blood', path: '/blood-banks', tone: 'rose' },
+  { title: 'Medicines', subtitle: 'Dose & info', icon: 'medicalCase', path: '/medicine-library', tone: 'pale' },
+  { title: 'Jeeva AI', subtitle: 'Health Q&A', icon: 'robot', path: '/jeeva', tone: 'brand' },
+  { title: 'Articles', subtitle: 'Health guides', icon: 'book', path: '/articles', tone: 'mint' },
+  { title: 'Yoga & Calm', subtitle: 'Guided sessions', icon: 'leaf', path: '/yoga-meditation', tone: 'neutral' },
+  { title: 'Activity', subtitle: 'Steps & vitals', icon: 'trend', path: '/activity', tone: 'blue' },
 ] as const;
 const suggestions = [
   { title: 'SMS Hospital', search: 'SMS' },
@@ -66,9 +66,23 @@ export function HomeScreen() {
       </View>
       <View style={{ gap: 6 }}>
         <AppSearchBar value={search} onChange={setSearch} onSubmit={find} label="Search doctors, hospitals, medicines…" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Button title={t('Find care nearby')} variant="secondary" onPress={() => router.push({ pathname: '/find-care', params: { nearby: '1' } })} />
-          <Button title={t('Yoga & Meditation')} variant="secondary" onPress={() => router.push('/yoga-meditation')} />
+        <View style={s.quickActions}>
+          <TouchTarget
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/find-care', params: { nearby: '1' } })}
+            style={({ pressed }) => [s.quickPill, { backgroundColor: colors.mintSurface, borderColor: colors.border, opacity: pressed ? 0.8 : 1 }]}
+          >
+            <AppIcon name="location" size={16} color={colors.primaryPressed} />
+            <Text style={[typeStyles.label, { color: colors.primaryPressed }]}>{t('Find care nearby')}</Text>
+          </TouchTarget>
+          <TouchTarget
+            accessibilityRole="button"
+            onPress={() => router.push('/yoga-meditation')}
+            style={({ pressed }) => [s.quickPill, { backgroundColor: colors.secondarySurface, borderColor: colors.border, opacity: pressed ? 0.8 : 1 }]}
+          >
+            <AppIcon name="leaf" size={16} color={colors.secondary} />
+            <Text style={[typeStyles.label, { color: colors.secondary }]}>{t('Yoga & Meditation')}</Text>
+          </TouchTarget>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.suggestions}><View style={s.suggestionCaption}><AppIcon name="trend" size={13} color={colors.muted} /><Text style={[typeStyles.label, { color: colors.muted }]}>{t('Explore:')}</Text></View>{suggestions.map(item => <TouchTarget key={item.title} accessibilityRole="button" onPress={() => 'search' in item ? router.navigate({ pathname: '/find-care', params: { search: item.search } }) : router.push(item.path)} style={s.chipTarget}><View style={[s.chip, { backgroundColor: item.title === 'Blood banks' ? colors.errorSurface : colors.surface }]}><Text style={[typeStyles.label, { color: item.title === 'Blood banks' ? colors.error : colors.ink }]}>{t(item.title)}</Text></View></TouchTarget>)}</ScrollView>
       </View>
@@ -89,15 +103,40 @@ export function HomeScreen() {
         <AppIcon name="right" size={20} color={colors.secondary} />
       </TouchTarget>
       <View style={{ gap: 12 }}>
-        <Text accessibilityRole="header" style={[typeStyles.heading, { color: colors.ink }]}>{t('Explore Arogio')}</Text>
+        <View style={s.sectionHead}>
+          <View style={s.copy}>
+            <Text accessibilityRole="header" style={[typeStyles.heading, { color: colors.ink }]}>{t('Explore Arogio')}</Text>
+            <Text style={[typeStyles.detail, { color: colors.muted }]}>{t('Quick access to care, wellness and tools')}</Text>
+          </View>
+          <TouchTarget accessibilityRole="button" onPress={() => router.navigate('/explore')} style={s.seeAll}>
+            <Text style={[typeStyles.label, { color: colors.primary }]}>{t('See all')}</Text>
+            <AppIcon name="right" size={13} color={colors.primary} />
+          </TouchTarget>
+        </View>
         <View style={s.actions}>
-          {actions.map(action => (
-            <TouchTarget key={action.title} accessibilityRole="button" onPress={() => router.navigate(action.path)}
-              style={({ pressed }) => [s.shortcut, { flexBasis: fontScale > 1.3 ? '100%' : '47%', backgroundColor: tones[action.tone][0], opacity: pressed ? 0.7 : 1 }]}>
-              <AppIcon name={action.icon} size={22} color={tones[action.tone][1]} />
-              <Text style={[typeStyles.rowTitle, { flex: 1, color: action.tone === 'brand' ? colors.onBrand : colors.ink }]}>{t(action.title)}</Text>
-            </TouchTarget>
-          ))}
+          {actions.map(action => {
+            const isBrand = action.tone === 'brand';
+            return (
+              <TouchTarget key={action.title} accessibilityRole="button" onPress={() => router.navigate(action.path)}
+                style={({ pressed }) => [
+                  s.shortcut,
+                  {
+                    flexBasis: fontScale > 1.3 ? '100%' : '47%',
+                    backgroundColor: isBrand ? colors.brandSurface : colors.surface,
+                    borderColor: isBrand ? colors.brandSurface : colors.border,
+                    opacity: pressed ? 0.78 : 1,
+                  },
+                ]}>
+                <View style={[s.exploreIcon, { backgroundColor: isBrand ? 'rgba(255,255,255,0.18)' : tones[action.tone][0] }]}>
+                  <AppIcon name={action.icon} size={20} color={isBrand ? colors.onBrand : tones[action.tone][1]} />
+                </View>
+                <View style={s.copy}>
+                  <Text numberOfLines={1} style={[typeStyles.rowTitle, { fontSize: 15, lineHeight: 20, color: isBrand ? colors.onBrand : colors.ink }]}>{t(action.title)}</Text>
+                  <Text numberOfLines={1} style={[typeStyles.detail, { color: isBrand ? colors.brandSoft : colors.muted }]}>{t(action.subtitle)}</Text>
+                </View>
+              </TouchTarget>
+            );
+          })}
         </View>
       </View>
       <HomeVitals />
@@ -130,8 +169,13 @@ const s = StyleSheet.create({
   welcome: { padding: 22, borderRadius: 24, gap: 6 },
   welcomeTitle: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 38 },
   calm: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20 },
+  quickActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 2 },
+  quickPill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, paddingVertical: 10, minHeight: 42, borderRadius: 22, borderWidth: 1, alignSelf: 'flex-start' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, minHeight: 36 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  shortcut: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, minHeight: 58, borderRadius: 16 },
+  shortcut: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, minHeight: 68, borderRadius: 16, borderWidth: 1 },
+  exploreIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   shortcutIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   jeeva: { borderRadius: 24, overflow: 'hidden' },
   jeevaContent: { padding: 20, gap: 16 },

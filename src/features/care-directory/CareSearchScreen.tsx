@@ -9,7 +9,6 @@ import { DAction, DCard, DHeading, DTabs, DText, design, ds } from '../../compon
 import { AppIcon } from '../../components/app/AppIcon';
 import { ProviderArtwork } from '../../components/app/ProviderArtwork';
 import { TouchTarget } from '../../components/ui/TouchTarget';
-import { Button } from '../../components/ui/Button';
 import { usePalette } from '../../theme/AppearanceProvider';
 import { useTranslation } from '../../localization/LanguageProvider';
 import { careKinds, careLabels, carePhone, careDirections, careRoute, type CareKind, type CareEntry } from './api';
@@ -68,18 +67,53 @@ function ProviderCard({ entry }: { entry: CareEntry }) {
       {entry.details.consultationFee != null && (
         <DText color={colors.muted}>{`${t('Consultation fee')}: INR ${entry.details.consultationFee}`}</DText>
       )}
-      {(phone || directions) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {phone && <View style={{ flexGrow: 1, flexBasis: 110 }}><Button title="Call" onPress={() => void open(phone)} /></View>}
-        {directions && <View style={{ flexGrow: 1, flexBasis: 110 }}><Button title="Directions" variant="secondary" onPress={() => void open(directions)} /></View>}
-      </View>}
-      <TouchTarget
-        accessibilityRole="button"
-        disabled={prefs.isPending || prefs.isError}
-        onPress={() => void prefs.toggle(entry.id, entry.kind).catch((issue) => setError(issue.message))}
-        style={{ alignItems: 'center', justifyContent: 'center' }}
-      >
-        <DText kind="label" color={prefs.isPending || prefs.isError ? colors.muted : colors.primary}>{saved ? 'Remove from saved' : 'Save provider'}</DText>
-      </TouchTarget>
+      <View style={{ gap: 8, marginTop: 2 }}>
+        {(phone || directions) && (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {phone && (
+              <TouchTarget
+                accessibilityRole="button"
+                accessibilityLabel={`${t('Call')}: ${name}`}
+                onPress={() => void open(phone)}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 42, borderRadius: 12, backgroundColor: colors.subtle, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}
+              >
+                <AppIcon name="phone" size={16} color={colors.primaryPressed} />
+                <DText kind="label" color={colors.primaryPressed}>{t('Call')}</DText>
+              </TouchTarget>
+            )}
+            {directions && (
+              <TouchTarget
+                accessibilityRole="button"
+                accessibilityLabel={`${t('Directions')}: ${name}`}
+                onPress={() => void open(directions)}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 42, borderRadius: 12, backgroundColor: colors.subtle, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}
+              >
+                <AppIcon name="directions" size={16} color={colors.primaryPressed} />
+                <DText kind="label" color={colors.primaryPressed}>{t('Directions')}</DText>
+              </TouchTarget>
+            )}
+          </View>
+        )}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchTarget
+            accessibilityRole="button"
+            accessibilityLabel={`${t('View details')}: ${name}`}
+            onPress={() => router.push(careRoute(entry))}
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 42, borderRadius: 12, backgroundColor: colors.primary, paddingHorizontal: 12 }}
+          >
+            <DText kind="label" color={colors.onPrimary}>{t('View details')}</DText>
+            <AppIcon name="right" size={14} color={colors.onPrimary} />
+          </TouchTarget>
+          <TouchTarget
+            accessibilityRole="button"
+            disabled={prefs.isPending || prefs.isError}
+            onPress={() => void prefs.toggle(entry.id, entry.kind).catch((issue) => setError(issue.message))}
+            style={{ minHeight: 42, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: saved ? colors.mintSurface : colors.surface, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <DText kind="label" color={prefs.isPending || prefs.isError ? colors.muted : colors.primaryPressed}>{saved ? 'Saved' : 'Save'}</DText>
+          </TouchTarget>
+        </View>
+      </View>
       {!!error && <DText color={colors.error}>{error}</DText>}
     </DCard>
   );
