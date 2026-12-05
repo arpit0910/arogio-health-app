@@ -22,9 +22,17 @@ async function channel() {
   // Reusing this ID preserves the user's own mute and sound choices on later launches.
   await Notifications.setNotificationChannelAsync(WATER_CHANNEL, { name: 'Water reminders', description: 'Drinking reminders with a short water-drop sound', importance: AndroidImportance.HIGH, sound: WATER_SOUND, lockscreenVisibility: AndroidNotificationVisibility.PRIVATE });
 }
-export async function requestReminderPermission(request = true) {
-  try { await channel(); const current = await Notifications.getPermissionsAsync(); return current.granted || (request && (await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } })).granted); }
-  catch { return false; }
+export async function ensureReminderPermission(request: boolean) {
+  await channel();
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted || !request || !current.canAskAgain) return current.granted;
+  const response = await Notifications.requestPermissionsAsync({
+    ios: { allowAlert: true, allowSound: true, allowBadge: false },
+  });
+  return response.granted;
+}
+export function requestReminderPermission(request = true) {
+  return ensureReminderPermission(request).catch(() => false);
 }
 export async function openReminderSettings(target: 'water' | 'wellness' | 'all' = 'water') {
   const packageName = Constants.expoConfig?.android?.package;

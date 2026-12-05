@@ -1,7 +1,6 @@
 import { AccessibilityPreferencesProvider } from '../features/accessibility/AccessibilityPreferences';
 import { LanguageProvider, useLanguage } from '../localization/LanguageProvider';
 import { LaunchSequence } from '../features/app-launch/LaunchSequence';
-import { AppAccessGate } from '../features/account-onboarding/AppAccess';
 import { InboxProvider } from '../features/notifications/InboxProvider';
 import { AppearanceProvider } from '../theme/AppearanceProvider';
 import { PhoneStepsProvider } from '../features/activity/PhoneStepsProvider';
@@ -30,7 +29,7 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <AccessibilityPreferencesProvider><LanguageProvider><AppearanceProvider><SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider><AppLaunch ready={fontsLoaded && artworkReady}><InboxProvider><HealthSyncProvider><WellnessProvider><PhoneStepsProvider><AppAccessGate><SidebarProvider>{children}</SidebarProvider></AppAccessGate></PhoneStepsProvider></WellnessProvider></HealthSyncProvider></InboxProvider></AppLaunch></AuthProvider>
+      <AuthProvider><AppLaunch ready={fontsLoaded && artworkReady}><InboxProvider><HealthSyncProvider><WellnessProvider><PhoneStepsProvider><SidebarProvider>{children}</SidebarProvider></PhoneStepsProvider></WellnessProvider></HealthSyncProvider></InboxProvider></AppLaunch></AuthProvider>
     </QueryClientProvider>
     </SafeAreaProvider></AppearanceProvider></LanguageProvider></AccessibilityPreferencesProvider>
   );

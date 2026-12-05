@@ -12,6 +12,10 @@ Skip is available on every scene. Next, the page indicators, horizontal swipes a
 
 The artwork uses the original visual references in `.impeccable/references/splash-upload/`. Startup preloads the three SVGs used in the first scene. Later scenes load their own art. The animation uses the native driver for transforms and opacity on Android.
 
+## First-launch permissions
+
+After the introduction finishes or is skipped, the native app requests notifications, physical activity on phones with a step counter, and foreground location. The OS presents eligible prompts one at a time, even before sign-in. Arogio remembers each answered prompt on the device. If the app is interrupted, remaining prompts resume in the foreground. Granting location here does not read or save coordinates.
+
 ## Accessibility
 
 Reduce Motion stops the spatial effects. Screen-reader users advance manually. Backgrounding pauses the current scene and restarts its timer on return. The overlay keeps the underlying route out of the touch and accessibility order. Compact screens and large text use a scrollable content area with the controls outside it.
@@ -19,3 +23,5 @@ Reduce Motion stops the spatial effects. Screen-reader users advance manually. B
 ## Android verification
 
 Local signed build 63 was cold-launched on an Android API 34 emulator. The recording shows the native mark, all three animated scenes and moving wellness icons. After the introduction, Android UI inspection found the login heading and Continue with Google button. Lint, TypeScript and all 206 tests passed.
+
+Build 64 was installed over build 63 on the same emulator. Android showed the notification and foreground location prompts before sign-in. Denying notifications still allowed the location prompt and sign-in screen to appear. The next cold launch went straight from the introduction to sign-in. The emulator lacked a step counter, so the physical activity prompt was covered separately by an automated test.

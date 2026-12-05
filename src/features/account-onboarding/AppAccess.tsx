@@ -1,6 +1,6 @@
 import { AccessibleText as Text } from '../../components/ui/AccessibleText';
 import { useTranslation } from "../../localization/LanguageProvider";
-import { useRef, useState, type PropsWithChildren } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
@@ -14,7 +14,6 @@ import { AppIcon } from '../../components/app/AppIcon';
 import { Button } from '../../components/ui/Button';
 import { usePalette } from '../../theme/AppearanceProvider';
 const key = (id: string) => `arogio.access.v3.${id}`;
-export function AppAccessGate({ children }: PropsWithChildren) { return children; }
 export function AppAccessScreen(){
   const router = useRouter();return <AccessSetup onComplete={()=>router.canGoBack()?router.back():router.replace('/home')}/>;}
 function AccessSetup({onComplete}:{onComplete:()=>void}){

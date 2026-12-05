@@ -19,13 +19,14 @@ function launchHarness(reader = false) {
     'expo-splash-screen': { hideAsync: async () => { hidden++; } }, 'expo-router': { useRouter: () => router },
     '../../theme/AppearanceProvider': { usePalette: () => ({ background: '#fff' }) },
     './LaunchArtwork': { LaunchArtwork: 'Artwork' }, './launchTiming': { launchAutoAdvance, launchDurations },
+    '../account-onboarding/StartupPermissions': { StartupPermissions: 'PermissionRequests' },
   };
   const module = { exports: {} as { LaunchSequence: (props: object) => any } };
   const code = ts.transpileModule(readFileSync('src/features/app-launch/LaunchSequence.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   vm.runInNewContext(code, { module, exports: module.exports, require: (name: string) => { if (!(name in dependencies)) throw new Error(name); return dependencies[name]; }, setTimeout: (fn: () => void) => { timers.set(++timerId, fn); return timerId; }, clearTimeout: (id: number) => timers.delete(id) });
   function render() { cursor = 0; refCursor = 0; effects.length = 0; return module.exports.LaunchSequence({ children: 'app' }); }
   function find(node: any, type: string): any { if (node?.type === type) return node; return (Array.isArray(node) ? node : [node?.props?.children]).flat(Infinity).map(n => n && find(n, type)).find(Boolean); }
-  return { remount: () => { values.length = 0; refs.length = 0; timers.clear(); return render(); }, render, effects, callbacks, timers, navigations, hidden: () => hidden, artwork: () => find(render(), 'Artwork')?.props, layout: () => find(render(), 'AnimatedView').props.onLayout(), runTimer: () => { const [id, fn] = [...timers][0]; timers.delete(id); fn(); } };
+  return { remount: () => { values.length = 0; refs.length = 0; timers.clear(); return render(); }, render, effects, callbacks, timers, navigations, hidden: () => hidden, artwork: () => find(render(), 'Artwork')?.props, permissionsMounted: () => Boolean(find(render(), 'PermissionRequests')), layout: () => find(render(), 'AnimatedView').props.onLayout(), runTimer: () => { const [id, fn] = [...timers][0]; timers.delete(id); fn(); } };
 }
 
 it('keeps the native splash until layout, progresses through all three scenes, then releases the app', async () => {
@@ -33,6 +34,7 @@ it('keeps the native splash until layout, progresses through all three scenes, t
   h.render(); h.effects[0]();
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(h.hidden(), 0);
+  assert.equal(h.permissionsMounted(), false);
   h.layout(); h.render(); h.effects[1]();
   assert.equal(h.hidden(), 1);
   for (const step of [0, 1, 2]) {
@@ -40,6 +42,7 @@ it('keeps the native splash until layout, progresses through all three scenes, t
     h.effects[2](); h.runTimer();
   }
   assert.equal(h.artwork(), undefined);
+  assert.equal(h.permissionsMounted(), true);
 });
 
 it('pauses automatic progression in the background and for screen readers while keeping manual controls', async () => {

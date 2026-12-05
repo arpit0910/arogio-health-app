@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { useRouter } from 'expo-router';
 import { usePalette } from '../../theme/AppearanceProvider';
+import { StartupPermissions } from '../account-onboarding/StartupPermissions';
 import { LaunchArtwork, type LaunchStep } from './LaunchArtwork';
 import { launchAutoAdvance, launchDurations } from './launchTiming';
 
@@ -63,6 +64,7 @@ export function LaunchSequence({ children }: PropsWithChildren) {
   }, [visible, step, finish]);
 
   return <View style={[s.fill, { backgroundColor: c.background }]}>
+    {!visible && <StartupPermissions />}
     <View style={s.fill} pointerEvents={visible ? 'none' : 'auto'} {...(Platform.OS === 'web' ? { 'aria-hidden': visible } : { accessibilityElementsHidden: visible, importantForAccessibility: visible ? 'no-hide-descendants' : 'auto' })}>{children}</View>
     {visible && <Animated.View onLayout={() => setLaidOut(true)} style={[StyleSheet.absoluteFill, { backgroundColor: c.background, opacity: exitOpacity }]}>
       <SafeAreaView style={s.fill}><Animated.View style={[s.fill, { opacity: entrance.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }), transform: [{ translateX: entrance.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>

@@ -13,6 +13,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class HealthSourcesModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ArogioHealthSources")
+    Function("hasStepCounterFeature") {
+      appContext.reactContext?.packageManager?.hasSystemFeature(PackageManager.FEATURE_SENSOR_STEP_COUNTER) == true
+    }
     AsyncFunction("startPhoneSteps") { owner: String, initial: Map<String, Int> ->
       val context = appContext.reactContext ?: throw IllegalStateException("App context unavailable")
       if (!PhoneStepsService.canCount(context)) throw SecurityException("Physical activity access is required")
