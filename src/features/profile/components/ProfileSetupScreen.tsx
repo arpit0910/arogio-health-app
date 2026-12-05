@@ -23,7 +23,7 @@ export function ProfileSetupScreen() {
   const colors = usePalette(), { t } = useTranslation();
   const [showOptional, setShowOptional] = useState(false);
   const initial = user ? profileDraft(user) : null;
-  const [name, setName] = useState(user?.fullName ?? ''), [mobile, setMobile] = useState(String(user?.profileSetup?.contactNumber ?? user?.mobileNumber ?? ''));
+  const [name, setName] = useState(user?.fullName ?? ''), [username, setUsername] = useState(user?.username ?? ''), [mobile, setMobile] = useState(String(user?.profileSetup?.contactNumber ?? user?.mobileNumber ?? ''));
   const [dob, setDob] = useState(initial?.dateOfBirth ?? ''), [gender, setGender] = useState(initial?.gender ?? '');
   const [blood, setBlood] = useState(String(user?.profileSetup?.bloodGroup ?? ''));
   const [city, setCity] = useState(initial?.location ?? ''), [area, setArea] = useState(''), [photo, setPhoto] = useState(user ? profilePhoto(user) : undefined);
@@ -49,9 +49,11 @@ export function ProfileSetupScreen() {
   }
   async function next() {
     if (name.trim().length < 2 || !validBirthDate(dob) || !gender) { setError('Enter your name, date of birth and gender.'); return; }
+    const cleanedUsername = username.trim().toLowerCase().replace(/^@+/, '');
+    if (cleanedUsername && !/^[a-z0-9_]{3,30}$/.test(cleanedUsername)) { setError('Username must be 3-30 lowercase letters, numbers, or underscores.'); return; }
     if (mobile && !/^\+?[0-9]{10,15}$/.test(mobile.replace(/[ -]/g, ''))) { setShowOptional(true); setError('Enter a valid mobile number.'); return; }
     await act(async () => {
-      await saveSetup({ flowVersion: 2, fullName: name.trim(), dateOfBirth: dob, gender, location: [city, area].filter(Boolean).join(', ').slice(0, 100), ...(blood ? { bloodGroup: blood } : {}), ...(mobile ? { contactNumber: mobile.replace(/[ -]/g, '') } : {}), ...(photo?.startsWith('data:') ? { photo } : {}), step: 1, complete: true });
+      await saveSetup({ flowVersion: 2, fullName: name.trim(), ...(cleanedUsername ? { username: cleanedUsername } : {}), dateOfBirth: dob, gender, location: [city, area].filter(Boolean).join(', ').slice(0, 100), ...(blood ? { bloodGroup: blood } : {}), ...(mobile ? { contactNumber: mobile.replace(/[ -]/g, '') } : {}), ...(photo?.startsWith('data:') ? { photo } : {}), step: 1, complete: true });
       router.replace({ pathname: '/connected-health', params: { setup: '1' } });
     });
   }
@@ -65,6 +67,7 @@ export function ProfileSetupScreen() {
       <DHeading title="Personal details" subtitle="Add your details now, or finish your profile later." />
     </View>
     <DField leading={<FigmaAsset screen="3:97" name="imgIcon" width={16} />} label="Full Legal Name *" placeholder="Your full name" value={name} onChangeText={setName} autoComplete="name" />
+    <DField label="Unique Username (for Family Care)" placeholder="e.g. ramesh_sharma" value={username} onChangeText={v => setUsername(v.toLowerCase())} autoCapitalize="none" autoCorrect={false} />
     <View style={{ gap: 7 }}><DText kind="label">Date of Birth *</DText><TouchTarget accessibilityRole="button" onPress={() => setPicking(true)} style={{ backgroundColor: design.pale, paddingHorizontal: 14, minHeight: 50, borderRadius: 12, justifyContent: 'center' }}><DText>{dob ? formatBirthday(dob) : 'Select date of birth'}</DText></TouchTarget></View>
     <View style={{ gap: 8 }}>
       <DText kind="label">Gender *</DText>

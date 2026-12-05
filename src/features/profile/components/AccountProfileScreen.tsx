@@ -9,6 +9,8 @@ import { useTranslation } from '../../../localization/LanguageProvider';
 import { usePalette } from '../../../theme/AppearanceProvider';
 import { fonts, typeStyles } from '../../../theme/tokens';
 import { useAuth } from '../../authentication/context/AuthContext';
+import { useWellness } from '../../personal-wellness/WellnessContext';
+import { shareDoctorSummaryPdf } from '../doctorSummaryPdf';
 import { AppScreen } from '../../../components/app/AppScreen';
 import { Avatar } from '../../../components/app/Avatar';
 import { AppIcon } from '../../../components/app/AppIcon';
@@ -25,6 +27,7 @@ export function AccountProfileScreen() {
   const safetyContact = useSafetyContact(), healthRecords = useHealthRecords();
   const router = useRouter(), c = usePalette(), { t, error: languageError } = useTranslation();
   const { user, logout, isSubmitting } = useAuth(), { width, fontScale } = useWindowDimensions();
+  const wellness = useWellness();
   const { large, ready: accessibilityReady, error: accessibilityError, set: setAccessibility } = useAccessibilityPreferences();
   const [error, setError] = useState('');
   const lock = useRef(false), dialLock = useRef(false);
@@ -50,6 +53,7 @@ export function AccountProfileScreen() {
     <View style={[s.identity, { backgroundColor: c.mintSurface }]}>
       <View style={s.identityRow}><Avatar photo={profilePhoto(user)} size={64} /><View style={s.flex}>
         <Text accessibilityRole="header" style={[s.name, large && { fontSize: 26, lineHeight: 34 }, { color: c.ink }]}>{profileName(user)}</Text>
+        {!!user.username && <Text selectable style={[s.small, { color: c.primary, fontWeight: '600' }]}>@{user.username}</Text>}
         {!!contact && <Text selectable style={copy}>{contact}</Text>}
 
       </View><TouchTarget accessibilityRole="button" accessibilityLabel={t('Edit profile')} onPress={() => router.push('/edit-profile')} style={s.edit}><AppIcon name="pencil" size={17} color={c.muted} /></TouchTarget></View>
@@ -59,9 +63,14 @@ export function AccountProfileScreen() {
       {!user.profileCompletedAt && <TouchTarget accessibilityRole="button" onPress={() => router.push('/setup-profile')}><Text style={[typeStyles.label, { color: c.primary }]}>{t('Finish profile setup')}</Text></TouchTarget>}
     </View>
 
+    <ProfileSection title="FAMILY & CARE CIRCLE">
+      <ProfileRow icon="user" title="My Family & Username" detail={user.username ? `@${user.username} · Track family medicines & activity` : 'Set your unique username and connect your family'} onPress={() => router.push('/family')} last />
+    </ProfileSection>
+
     <ProfileSection title="YOUR HEALTH DOCUMENTS & CONTACTS">
       <ProfileRow icon="shield" title={safetyContact.data ? 'Edit SOS contact' : 'Add SOS contact'} detail={safetyContact.data ? `${safetyContact.data.name} - ${safetyContact.data.phone}` : 'Choose a trusted person for emergencies'} onPress={() => router.push('/safety-contact')} />
-      <ProfileRow icon="report" title="EHR records" detail="Add and open reports, prescriptions and discharge documents" onPress={() => router.push('/health-records')} last />
+      <ProfileRow icon="report" title="EHR records" detail="Add and open reports, prescriptions and discharge documents" onPress={() => router.push('/health-records')} />
+      <ProfileRow icon="report" title="Doctor Health Summary PDF" detail="Generate and share a 1-page summary of your medicines and profile" onPress={() => { if (user) void shareDoctorSummaryPdf({ user, medicines: wellness.data.medicines ?? [], sosContact: safetyContact.data }); }} last />
     </ProfileSection>
     <ProfileSection title="SAVED CARE & ACTIVITY">
       <ProfileRow icon="book" title="Saved and recent" detail="Providers, articles, and care searches" onPress={() => router.push('/saved-and-recent')} />

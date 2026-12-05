@@ -19,6 +19,7 @@ import { useAuth } from '../authentication/context/AuthContext';
 import { savePracticeCompletion } from './practiceHistoryApi';
 import { SoundBreak } from './SoundBreak';
 import { PracticeCardRow, PracticeCover } from './PracticeCards';
+import { BreathingPacer } from './BreathingPacer';
 
 export function MeditationScreen() {
   const router = useRouter();
@@ -242,6 +243,14 @@ export function MeditationScreen() {
               const vid = (position?.step.videoId ?? selected.videoId)!;
               router.push({ pathname: '/meditation-video', params: { id: vid, contentId: selected.id, title: position?.step.title ?? selected.title, section: selected.section } });
             }}
+          />
+        )}
+        {(selected.id === 'breathing' || selected.section === 'breathing') && !complete && position && (
+          <BreathingPacer
+            stepTitle={position.step.title}
+            stepSeconds={position.step.seconds}
+            remainingSeconds={position.remaining}
+            running={running}
           />
         )}
         {(selected.id === 'breathing' || selected.section === 'breathing') && !complete && <Text style={s.status}>{tr('Follow the comfortable count')}: {position?.remaining}</Text>}

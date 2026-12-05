@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Platform, ActivityIndicator, Pressable, ScrollView, StyleSheet, StatusBar, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, ActivityIndicator, Pressable, ScrollView, StyleSheet, StatusBar, Vibration, View, useWindowDimensions } from 'react-native';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccessibleText as Text } from '../../components/ui/AccessibleText';
@@ -19,6 +20,29 @@ export function MedicineAlarmView({ medicine, day, time, loading, busy, error, r
   const insets = useSafeAreaInsets(), { language, t } = useTranslation();
   const window = useWindowDimensions(), compact = window.height < 780 || window.fontScale > 1.2;
   const dose = medicine?.doses.find(item => item.time === time);
+  const ringing = Boolean(Platform.OS !== 'web' && medicine && dose && !loading && !busy);
+  const alarmPlayer = useAudioPlayer(require('../../../assets/sounds/water_drop.wav'));
+
+  useEffect(() => {
+    if (!ringing) {
+      alarmPlayer.pause();
+      if (Platform.OS !== 'web') Vibration.cancel();
+      return;
+    }
+    let cancelled = false;
+    // eslint-disable-next-line react-hooks/immutability
+    alarmPlayer.loop = true;
+    alarmPlayer.volume = 0.85;
+    void setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: false, interruptionMode: 'doNotMix' })
+      .then(() => { if (!cancelled) alarmPlayer.play(); })
+      .catch(() => {});
+    if (Platform.OS !== 'web') Vibration.vibrate([0, 500, 700], true);
+    return () => {
+      cancelled = true;
+      alarmPlayer.pause();
+      if (Platform.OS !== 'web') Vibration.cancel();
+    };
+  }, [ringing, alarmPlayer]);
   const date = new Date(`${day}T12:00:00Z`);
   const weekday = date.getUTCDay();
   const days = language === 'hi' ? ['र', 'सो', 'मं', 'बु', 'गु', 'शु', 'श'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -53,7 +77,6 @@ export function MedicineAlarmView({ medicine, day, time, loading, busy, error, r
       </ScrollView>
       <View style={s.actions}>
         {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-        <Pressable accessibilityRole="button" disabled={busy} onPress={onDismiss} style={({ pressed }) => [s.button, s.secondary, pressed && s.pressed, busy && s.disabled]}><Text style={s.secondaryText}>{t('Dismiss')}</Text></Pressable>
         {!!medicine && !!dose && <>
           <Pressable accessibilityRole="button" accessibilityState={{ busy: !!busy, disabled: !!busy }} disabled={busy || loading} onPress={() => onAction('medicine_take')} style={({ pressed }) => [s.button, s.take, pressed && s.pressed, busy && s.disabled]}>{busy ? <ActivityIndicator color="#003C2F" /> : <Text style={s.takeText}>{t('Take')}</Text>}</Pressable>
           <View style={s.snooze}>
@@ -61,8 +84,9 @@ export function MedicineAlarmView({ medicine, day, time, loading, busy, error, r
             <Pressable accessibilityRole="button" disabled={busy || loading} onPress={() => onAction('medicine_snooze', minutes)} style={({ pressed }) => [s.snoozeButton, pressed && s.pressed, busy && s.disabled]}><Text style={s.snoozeText}>{language === 'hi' ? `${minutes} मिनट बाद याद दिलाएँ` : `Snooze ${minutes} mins`}</Text></Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={t('Snooze five minutes more')} disabled={busy || minutes >= 60} onPress={() => setMinutes(value => Math.min(60, value + 5))} style={({ pressed }) => [s.adjust, pressed && s.pressed, (busy || minutes >= 60) && s.disabled]}><AppIcon name="plus" size={22} color="#E5FFF5" /></Pressable>
           </View>
-          <Text style={s.hint}>{t('Dismiss closes this alert without changing your dose log.')}</Text>
         </>}
+        <Pressable accessibilityRole="button" disabled={busy} onPress={onDismiss} style={({ pressed }) => [s.button, s.secondary, pressed && s.pressed, busy && s.disabled]}><Text style={s.secondaryText}>{t('Dismiss')}</Text></Pressable>
+        {!!medicine && !!dose && <Text style={s.hint}>{t('Dismiss closes this alert without changing your dose log.')}</Text>}
       </View>
     </View>
   </View>;

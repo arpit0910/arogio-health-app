@@ -2,7 +2,8 @@ import { useSafetyContact } from './safetyContact';
 import { useAuth } from '../authentication/context/AuthContext';
 import { AccessibleText as Text } from '../../components/ui/AccessibleText';
 import { useRef, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Share, StyleSheet, View } from 'react-native';
+import { familiesApi } from '../families/familiesApi';
 import { useRouter } from 'expo-router';
 import { AppScreen } from '../../components/app/AppScreen';
 import { AppIcon, type AppIconName } from '../../components/app/AppIcon';
@@ -17,7 +18,56 @@ export function EmergencyScreen() {
   const { t: tr } = useTranslation();
   const colors = usePalette(), s = useStyles();
   const [error, setError] = useState<{ number: string; message: string } | null>(null);
+  const [sosBusy, setSosBusy] = useState(false);
+  const [sosNotice, setSosNotice] = useState('');
   const dialLock = useRef(false);
+
+  async function sendFamilySos() {
+    if (sosBusy) return;
+    setSosBusy(true);
+    setSosNotice('');
+    setError(null);
+    let latitude: number | undefined;
+    let longitude: number | undefined;
+    try {
+      const Location = await import('expo-location');
+      const perm = await Location.getForegroundPermissionsAsync();
+      if (perm.granted) {
+        const pos = await Location.getCurrentPositionAsync({});
+        latitude = pos.coords.latitude;
+        longitude = pos.coords.longitude;
+      }
+    } catch {
+      // Location is optional; continue sending SOS even without GPS.
+    }
+    try {
+      const res = await familiesApi.triggerSos({
+        ...(latitude !== undefined && longitude !== undefined ? { latitude, longitude } : {}),
+        message: 'Urgent help needed',
+      });
+      setSosNotice(
+        res.notifiedCount > 0
+          ? `${tr('Family SOS alert sent')} (${res.notifiedCount})`
+          : tr('Family SOS alert saved. Share your location below if needed.'),
+      );
+      const mapUrl =
+        latitude !== undefined && longitude !== undefined
+          ? `https://maps.google.com/?q=${latitude},${longitude}`
+          : '';
+      const setup = (user?.profileSetup ?? {}) as Record<string, unknown>;
+      const blood = typeof setup.bloodGroup === 'string' && setup.bloodGroup ? ` | Blood Group: ${setup.bloodGroup}` : '';
+      await Share.share({
+        message: `SOS! ${user?.fullName || 'Family member'} needs urgent help.${blood}${mapUrl ? `\nLocation: ${mapUrl}` : ''}`,
+      });
+    } catch (err) {
+      setError({
+        number: 'family-sos',
+        message: err instanceof Error ? err.message : 'Could not send Family SOS. Call 112 or 108 directly.',
+      });
+    } finally {
+      setSosBusy(false);
+    }
+  }
   async function dial(number: string) {
     if (dialLock.current) return;
     dialLock.current = true;
@@ -45,7 +95,14 @@ export function EmergencyScreen() {
         <Text style={s.detail}>{tr('Arogio cannot dispatch or monitor emergency help. These contacts are bundled for offline access; mobile service is needed to call.')}</Text>
       </View>
 
-      {user && <View style={s.banks}><Text style={s.title}>{tr('Your SOS contact')}</Text>{contact.isPending ? <Text style={s.detail}>{tr('Loading contact...')}</Text> : contact.isError ? <Button title={tr('Retry contact')} variant="secondary" onPress={() => void contact.refetch()} /> : contact.data ? <><Text style={s.body}>{contact.data.name}</Text><Text style={s.detail}>{contact.data.phone}</Text><Button title={tr('Call SOS contact')} onPress={() => void dial(contact.data!.phone)} />{dialError(contact.data.phone)}</> : <Text style={s.detail}>{tr('Add a trusted person to call in an emergency.')}</Text>}<Button title={tr(contact.data ? 'Edit SOS contact' : 'Add SOS contact')} variant="secondary" onPress={() => router.push('/safety-contact')} /></View>}
+      {user && <View style={s.banks}>
+        <Text style={s.title}>{tr('Your SOS contact')}</Text>
+        {contact.isPending ? <Text style={s.detail}>{tr('Loading contact...')}</Text> : contact.isError ? <Button title={tr('Retry contact')} variant="secondary" onPress={() => void contact.refetch()} /> : contact.data ? <><Text style={s.body}>{contact.data.name}</Text><Text style={s.detail}>{contact.data.phone}</Text><Button title={tr('Call SOS contact')} onPress={() => void dial(contact.data!.phone)} />{dialError(contact.data.phone)}</> : <Text style={s.detail}>{tr('Add a trusted person to call in an emergency.')}</Text>}
+        <Button title={tr(contact.data ? 'Edit SOS contact' : 'Add SOS contact')} variant="secondary" onPress={() => router.push('/safety-contact')} />
+        <Button title={tr('Alert My Family (SOS + Location)')} variant="danger" loading={sosBusy} onPress={() => void sendFamilySos()} />
+        {!!sosNotice && <Text style={[s.body, { color: colors.primary }]}>{sosNotice}</Text>}
+        {dialError('family-sos')}
+      </View>}
       <View style={s.primaryContact}>
         <View style={s.contactHeading}>
           <View style={[s.flex, s.contactCopy]}>

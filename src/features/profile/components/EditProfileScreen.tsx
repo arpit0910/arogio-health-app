@@ -40,6 +40,7 @@ export function EditProfileScreen() {
   const { user, updateProfile, isSubmitting } = useAuth();
   const [draft, setDraft] = useState(() => profileDraft(user!));
   const [fullName, setFullName] = useState(user?.fullName ?? "");
+  const [username, setUsername] = useState(user?.username ?? "");
   const [photo, setPhoto] = useState(() =>
     user ? profilePhoto(user) : undefined,
   );
@@ -101,8 +102,10 @@ export function EditProfileScreen() {
       setError(personalError);
       return;
     }
+    const cleanedUsername = username.trim().toLowerCase().replace(/^@+/, "");
     const parsed = updateProfileSchema.safeParse({
       fullName: fullName.trim(),
+      ...(cleanedUsername ? { username: cleanedUsername } : {}),
       dateOfBirth: draft.dateOfBirth,
       ...(draft.gender ? { gender: draft.gender } : {}),
       location: draft.location.trim(),
@@ -156,6 +159,20 @@ export function EditProfileScreen() {
           editable={!isSubmitting}
           onChangeText={(v) => {
             setFullName(v);
+            setError(null);
+          }}
+        />
+        <ProfileInput
+          label={tr("Unique username")}
+          icon="user"
+          value={username}
+          placeholder={tr("e.g. ramesh_sharma")}
+          maxLength={30}
+          autoCapitalize="none"
+          autoCorrect={false}
+          editable={!isSubmitting}
+          onChangeText={(v) => {
+            setUsername(v.toLowerCase());
             setError(null);
           }}
         />

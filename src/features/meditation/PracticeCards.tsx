@@ -11,6 +11,12 @@ import { clockTime, exerciseDuration, type Exercise } from './exercises';
 
 const yogaCover = require('../../../assets/wellness/chair-yoga.jpg');
 const eveningCover = require('../../../assets/wellness/evening-yoga.jpg');
+const standingCover = require('../../../assets/wellness/standing-yoga.jpg');
+const seatedCover = require('../../../assets/wellness/seated-yoga.jpg');
+const kneelingCover = require('../../../assets/wellness/kneeling-yoga.jpg');
+const floorCover = require('../../../assets/wellness/floor-yoga.jpg');
+const balanceCover = require('../../../assets/wellness/balance-yoga.jpg');
+const breathingCover = require('../../../assets/wellness/breathing-calm.jpg');
 const meditationCover = require('../../../assets/wellness/guided-meditation.jpg');
 const groundingCover = require('../../../assets/wellness/grounding.jpg');
 const bodyScanCover = require('../../../assets/articles/mindfulness.jpg');
@@ -18,12 +24,13 @@ const restCover = require('../../../assets/articles/sleep.jpg');
 
 const postureAssets: Record<string, ReturnType<typeof require>> = {
   'posture:chair': yogaCover,
-  'posture:standing': eveningCover,
-  'posture:seated': yogaCover,
-  'posture:kneeling': eveningCover,
-  'posture:floor': restCover,
-  'posture:balance': eveningCover,
-  'posture:instructor': yogaCover,
+  'posture:standing': standingCover,
+  'posture:seated': seatedCover,
+  'posture:kneeling': kneelingCover,
+  'posture:floor': floorCover,
+  'posture:balance': balanceCover,
+  'posture:instructor': eveningCover,
+  'posture:breathing': breathingCover,
   'posture:meditation': meditationCover,
 };
 
@@ -39,7 +46,7 @@ export function PracticeCover({ section, videoId, imageUrl, thumbnailVariant, st
       ? `https://i.ytimg.com/vi/${video}/hqdefault.jpg`
       : undefined;
   const fallback = (imageUrl && postureAssets[imageUrl]) || (thumbnailVariant === 'evening-yoga' ? eveningCover : thumbnailVariant === 'body-scan' ? bodyScanCover
-    : section === 'yoga' ? yogaCover : section === 'grounding' ? groundingCover : section === 'rest' ? restCover : meditationCover);
+    : section === 'yoga' ? yogaCover : section === 'breathing' ? breathingCover : section === 'grounding' ? groundingCover : section === 'rest' ? restCover : meditationCover);
   return <View style={[styles.cover, { backgroundColor: colors.mintSurface }, style]}>
     <Image key={remoteUri ?? imageUrl ?? 'cover'} accessible={false} source={remoteUri ? { uri: remoteUri } : fallback}
       onError={remoteUri ? () => setFailedUri(imageUrl?.startsWith('https://') ? imageUrl : `yt:${video}`) : undefined} resizeMode="cover" style={styles.image} />

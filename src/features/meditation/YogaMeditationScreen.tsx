@@ -16,6 +16,13 @@ import { clockTime, exerciseDuration, exercises as builtinMeditations, extraMedi
 import { useMeditationLibrary } from './useMeditationLibrary';
 import { catalogCard, PracticeCardRow, type PracticeCardItem } from './PracticeCards';
 
+const guidedPrograms = [
+  { id: 'yoga-chair', title: 'Senior Chair Yoga', detail: 'Gentle seated stretches', icon: 'leaf' as const },
+  { id: 'box-breathing', title: 'BP & Stress Relief', detail: 'Box breathing 4-4-4-4', icon: 'cloud' as const },
+  { id: 'yoga-nidra', title: 'Better Sleep Yoga Nidra', detail: 'Deep evening rest', icon: 'moon' as const },
+  { id: 'deep-belly-breathing', title: 'Kids Focus & Breathing', detail: 'Easy belly breath', icon: 'sparkles' as const },
+];
+
 const groups = [
   { title: 'Yoga postures & sessions', sections: ['yoga'] },
   { title: 'Breathing & grounding', sections: ['breathing', 'grounding'] },
@@ -120,6 +127,25 @@ export function YogaMeditationScreen({ section }: { section?: 'yoga' | 'meditati
       {Boolean(section) && (
         <DTabs options={['All', 'Gentle', 'Beginner', 'Intermediate', 'Videos']} value={filter} onChange={setFilter} grid columns={3} />
       )}
+      {!section && (
+        <View style={{ gap: 10 }}>
+          <Text accessibilityRole="header" style={[typeStyles.heading, { color: colors.ink }]}>{t('Guided wellness programs')}</Text>
+          <View style={s.programGrid}>
+            {guidedPrograms.map(prog => (
+              <TouchTarget
+                key={prog.id}
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/meditation', params: { practice: prog.id, origin: 'library' } })}
+                style={[s.programCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              >
+                <AppIcon name={prog.icon} size={20} color={colors.primary} />
+                <Text numberOfLines={1} style={[typeStyles.title, { fontSize: 15, color: colors.ink }]}>{t(prog.title)}</Text>
+                <Text numberOfLines={1} style={[typeStyles.detail, { color: colors.muted }]}>{t(prog.detail)}</Text>
+              </TouchTarget>
+            ))}
+          </View>
+        </View>
+      )}
       {query.isPending && <ActivityIndicator color={colors.primary} accessibilityLabel={t('Loading meditation library')} />}
       {section ? groups.map(group => (
         <PracticeCardRow key={group.title} title={t(group.title)} items={visible.filter(item => group.sections.includes(item.section))} onOpen={open} />
@@ -140,5 +166,7 @@ const s = StyleSheet.create({
   quickBox: { padding: 16, borderRadius: 20, borderWidth: 1, gap: 12 },
   quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   quickBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, minHeight: 42, borderRadius: 22 },
+  programGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  programCard: { flexBasis: '47%', flexGrow: 1, padding: 14, borderRadius: 16, borderWidth: 1, gap: 4, minHeight: 88, justifyContent: 'center' },
   label: { fontFamily: fonts.semibold },
 });

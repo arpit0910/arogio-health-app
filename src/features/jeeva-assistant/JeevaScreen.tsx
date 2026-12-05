@@ -17,7 +17,14 @@ import { askJeeva } from './chatApi';
 import { conversationForQuestion, type ChatMessage } from './model';
 import { ChatReply } from './ChatReply';
 
-const suggestions = [{ text: 'What can affect my sleep?', icon: 'moon' }, { text: 'How do I log water in Arogio?', icon: 'drop' }, { text: 'What does blood pressure mean?', icon: 'heart' }, { text: 'How do medicine reminders work?', icon: 'bell' }] as const;
+const suggestions = [
+  { text: 'What can affect my sleep?', icon: 'moon' },
+  { text: 'How do I log water in Arogio?', icon: 'drop' },
+  { text: 'What does blood pressure mean?', icon: 'heart' },
+  { text: 'How do medicine reminders work?', icon: 'bell' },
+  { text: 'Explain my blood test report', icon: 'report' },
+  { text: 'Should I take my medicine before or after food?', icon: 'pill' },
+] as const;
 export function JeevaScreen() {
   const { user } = useAuth();
   const { draft: articleDraft } = useLocalSearchParams<{ draft?: string }>();

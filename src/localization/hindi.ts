@@ -1,4 +1,5 @@
 import { medicineSetupHindi } from './medicineSetupHindi.ts';
+import { familyAndCalmHindi } from './familyAndCalmHindi.ts';
 import { healthRecordsHindi } from './healthRecordsHindi.ts';
 import { medicineAlarmHindi } from './medicineAlarmHindi.ts';
 import { figmaCompletionHindi } from './figmaCompletionHindi.ts';
@@ -14,6 +15,7 @@ import { profilePageHindi } from './profilePageHindi.ts';
 import { splashHindi } from './splashHindi.ts';
 export const hindi: Record<string, string> = {
   ...articlesHindi,
+  ...familyAndCalmHindi,
   ...meditationHindi,
   ...refreshHindi,
   ...calmHindi,
