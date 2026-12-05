@@ -1,102 +1,104 @@
-import { AccessibleText as Text } from '../../components/ui/AccessibleText';
 import { useEffect, useState } from 'react';
-import { Platform, Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop, SvgXml } from 'react-native-svg';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { AppIcon, type AppIconName } from '../../components/app/AppIcon';
-import { authAssets } from '../authentication/assets/authAssets';
+import { FigmaAsset } from '../../components/app/FigmaAsset';
 import { usePalette } from '../../theme/AppearanceProvider';
-import { fonts } from '../../theme/tokens';
-import { useTranslation } from '../../localization/LanguageProvider';
+import { spiralMotion } from './spiralMotion';
 
-export function LaunchLeaf({ size = 90, color = '#42CDA2' }: { size?: number; color?: string }) {
-  return <Svg width={size} height={size} viewBox="0 0 100 100"><Defs><LinearGradient id="launch-leaf" x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#B8F5D3" /><Stop offset="1" stopColor={color} /></LinearGradient></Defs><Path d="M12 8C56 6 88 48 91 91C47 83 7 53 12 8Z" fill="url(#launch-leaf)" /><Path d="M13 9 90 90" stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={1} /></Svg>;
+const carePins: { icon: AppIconName; x: number; y: number }[] = [
+  { icon: 'hospital', x: 0.26, y: 0.29 },
+  { icon: 'stethoscope', x: 0.76, y: 0.38 },
+  { icon: 'blood', x: 0.38, y: 0.78 },
+];
+const dailyIcons: AppIconName[] = ['drop', 'pill', 'heart'];
+
+// Schematic streets and a walking route, independent of location permission.
+function CareMap() {
+  const c = usePalette();
+  return <Svg width="100%" height="100%" viewBox="0 0 300 300">
+    <Defs><ClipPath id="care-map"><Circle cx={150} cy={150} r={134} /></ClipPath></Defs>
+    <G clipPath="url(#care-map)">
+      <Rect width={300} height={300} fill={c.subtle} />
+      <Path d="M0 0H108L92 65L36 100L0 84ZM200 187L268 154L305 213V300H224L190 249Z" fill={c.mintSurface} />
+      <Path d="M-24 266C49 212 72 250 112 194S190 147 208 104S239 40 320 22" fill="none" stroke={c.brandSoft} strokeWidth={22} />
+      <Path d="M-10 93L89 126L160 88L308 132M13 225L101 181L204 216L298 184M65 -8L94 79L82 154L124 304M155 -9L171 71L209 140L198 234L230 310M-10 154L56 171M171 71L246 40M101 181L127 110M209 140L299 94" fill="none" stroke={c.surface} strokeWidth={9} />
+      <Path d="M78 87L93 125L127 107L151 146M151 146L196 159L228 114" fill="none" stroke={c.primary} strokeWidth={2.4} strokeDasharray="2 6" strokeLinecap="round" />
+    </G>
+    <Circle cx={150} cy={150} r={134} stroke={c.border} fill="none" />
+  </Svg>;
 }
 
-/** Clean, legible feature showcase cards for the onboarding splash screens. */
-export function LaunchOrbit({ step, size, motion }: { step: number; size: number; motion: boolean }) {
-  const c = usePalette(), { t } = useTranslation();
-  const [float] = useState(() => new Animated.Value(0));
+function WellnessRings() {
+  const c = usePalette();
+  return <Svg width="100%" height="100%" viewBox="0 0 300 300">
+    <Defs><LinearGradient id="daily-field" x1="0%" y1="0%" x2="100%" y2="100%">
+      <Stop stopColor={c.surface} /><Stop offset="1" stopColor={c.mintSurface} />
+    </LinearGradient></Defs>
+    <Circle cx={150} cy={150} r={124} fill="url(#daily-field)" />
+    <Circle cx={150} cy={150} r={134} fill="none" stroke={c.primary} strokeOpacity={0.28} strokeDasharray="2 6" />
+    <Circle cx={150} cy={150} r={99} fill="none" stroke={c.primary} strokeOpacity={0.24} />
+    <Path d="M150 79C202 79 238 129 223 173S162 236 117 216S61 148 88 109S173 55 213 86" fill="none" stroke={c.primary} strokeWidth={1.8} strokeOpacity={0.45} strokeLinecap="round" />
+    <Circle cx={150} cy={51} r={3.5} fill={c.primary} />
+    <Circle cx={150} cy={249} r={2.5} fill={c.secondary} />
+  </Svg>;
+}
+
+export function LaunchOrbit({ step, size, motion }: { step: 1 | 2; size: number; motion: boolean }) {
+  const c = usePalette();
+  const [phase] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (!motion) { float.setValue(0); return; }
-    const drift = Animated.loop(Animated.sequence([
-      Animated.timing(float, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
-      Animated.timing(float, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
-    ]));
-    drift.start();
-    return () => drift.stop();
-  }, [motion, float]);
+    phase.setValue(0);
+    if (!motion) return;
+    const loop = Animated.loop(Animated.timing(phase, {
+      toValue: 1, duration: step === 1 ? 2200 : 14000, easing: Easing.linear,
+      useNativeDriver: Platform.OS !== 'web', isInteraction: false,
+    }));
+    loop.start();
+    return () => loop.stop();
+  }, [motion, phase, step]);
 
-  const items: { icon: AppIconName; title: string; detail: string; tint: string; color: string; badge?: string }[] = step === 1 ? [
-    { icon: 'hospital', title: 'Hospitals & Clinics', detail: 'Verified nearby care & directions', tint: c.mintSurface, color: c.primary, badge: 'Nearby' },
-    { icon: 'stethoscope', title: 'Trusted Specialists', detail: 'Doctors across departments', tint: c.secondarySurface, color: c.secondary, badge: 'Directory' },
-    { icon: 'emergency', title: 'Emergency SOS', detail: '112 & 108 urgent contacts', tint: c.roseSurface, color: c.error, badge: '24×7' },
-  ] : [
-    { icon: 'robot', title: 'Jeeva AI Companion', detail: 'Ask everyday health questions', tint: c.mintSurface, color: c.primary, badge: 'AI Guide' },
-    { icon: 'heart', title: 'Vitals & Steps Sync', detail: 'Track activity & health apps', tint: c.secondarySurface, color: c.secondary, badge: 'Auto Sync' },
-    { icon: 'leaf', title: 'Yoga, Meds & Water', detail: 'Guided sessions & daily habits', tint: c.subtle, color: c.primaryPressed, badge: 'Wellness' },
-  ];
-
-  return (
-    <View
-      accessible={false}
-      {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' })}
-      style={[s.showcase, { width: Math.max(size, 260) }]}
-    >
-      <Animated.View style={[s.heroRow, {
-        backgroundColor: c.brandSurface,
-        transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }],
-      }]}>
-        <View style={[s.heroIconBox, { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
-          <AppIcon name={step === 1 ? 'location' : 'robot'} size={24} color={c.onBrand} />
-        </View>
-        <View style={s.copy}>
-          <Text numberOfLines={1} style={[s.heroTitle, { color: c.onBrand }]}>
-            {step === 1 ? t('Care Directory') : t('Jeeva AI & Wellness')}
-          </Text>
-          <Text numberOfLines={1} style={[s.heroSub, { color: c.brandSoft }]}>
-            {step === 1 ? t('Hospitals, doctors & urgent help') : t('Personalized daily care')}
-          </Text>
-        </View>
-      </Animated.View>
-
-      <View style={s.list}>
-        {items.map((item) => (
-          <View key={item.title} style={[s.rowCard, { backgroundColor: c.background, borderColor: c.border }]}>
-            <View style={[s.rowIcon, { backgroundColor: item.tint }]}>
-              <AppIcon name={item.icon} size={20} color={item.color} />
-            </View>
-            <View style={s.copy}>
-              <Text numberOfLines={1} style={[s.rowTitle, { color: c.ink }]}>{t(item.title)}</Text>
-              <Text numberOfLines={1} style={[s.rowDetail, { color: c.muted }]}>{t(item.detail)}</Text>
-            </View>
-            {item.badge && (
-              <View style={[s.badge, { backgroundColor: item.tint }]}>
-                <Text numberOfLines={1} style={[s.badgeText, { color: item.color }]}>{t(item.badge)}</Text>
-              </View>
-            )}
-          </View>
-        ))}
+  const pin = size * 0.14;
+  const core = size * 0.26;
+  const center = (diameter: number) => ({ top: (size - diameter) / 2, left: (size - diameter) / 2, width: diameter, height: diameter });
+  return <View style={{ width: size, height: size }} pointerEvents="none" aria-hidden>
+    {step === 1 ? <>
+      <CareMap />
+      <Animated.View style={[s.pulse, center(core * 1.6), {
+        borderRadius: size, backgroundColor: c.primary,
+        opacity: phase.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0.15, 0.06, 0] }),
+        transform: [{ scale: phase.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.5] }) }],
+      }]} />
+      {carePins.map(({ icon, x, y }) => <View key={icon} style={[s.marker, {
+        width: pin, height: pin, borderRadius: pin / 2, left: size * x - pin / 2, top: size * y - pin / 2,
+        backgroundColor: c.surface, borderColor: c.border,
+      }]}><AppIcon name={icon} size={pin * 0.48} color={icon === 'blood' ? c.accent : c.primaryPressed} /></View>)}
+      <View style={[s.core, center(core), { borderRadius: core / 2, backgroundColor: c.primaryPressed }]}>
+        <AppIcon name="location" size={core * 0.55} color={c.onBrand} />
       </View>
-    </View>
-  );
-}
-
-export function LaunchLogo({ size = 100 }: { size?: number }) {
-  return <SvgXml xml={authAssets.brand} width={size} height={size * 0.93} />;
+    </> : <>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: phase.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>
+        <WellnessRings />
+      </Animated.View>
+      <View style={[s.core, center(core), { borderRadius: core * 0.34, backgroundColor: c.primaryPressed }]}>
+        <FigmaAsset screen="3:842" name="imgSvgJeevaAiStethoscopeBrainSparkIcon" width={core * 0.6} />
+      </View>
+      {dailyIcons.map((icon, index) => {
+        const path = spiralMotion(size, -Math.PI / 2 + index * Math.PI * 2 / 3);
+        return <Animated.View key={icon} style={[s.marker, center(pin), {
+          borderRadius: pin / 2, backgroundColor: c.surface, borderColor: c.border,
+          transform: [
+            { translateX: phase.interpolate({ inputRange: path.inputRange, outputRange: path.x }) },
+            { translateY: phase.interpolate({ inputRange: path.inputRange, outputRange: path.y }) },
+          ],
+        }]}><AppIcon name={icon} size={pin * 0.51} color={[c.secondary, c.primaryPressed, c.accent][index]} /></Animated.View>;
+      })}
+    </>}
+  </View>;
 }
 
 const s = StyleSheet.create({
-  showcase: { gap: 10 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18 },
-  heroIconBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22 },
-  heroSub: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
-  list: { gap: 8 },
-  rowCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 1 },
-  rowIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  copy: { flex: 1, minWidth: 0, gap: 2 },
-  rowTitle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19 },
-  rowDetail: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
-  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
-  badgeText: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 },
+  marker: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  core: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  pulse: { position: 'absolute' },
 });

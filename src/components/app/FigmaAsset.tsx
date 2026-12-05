@@ -23,8 +23,8 @@ function loadXml(source: number) {
   return cache.get(source)!;
 }
 export async function prepareLaunchAssets() {
-  const screens = ['3:462', '3:542', '3:842'] as const;
-  await Promise.allSettled(screens.flatMap(screen => Object.values(figmaAssets[screen]).filter(asset => asset.svg).map(asset => loadXml(asset.source))));
+  const brand = figmaAssets['3:462'];
+  await Promise.allSettled([brand.imgSvg, brand.imgSvg1, brand.imgSvg2].map(asset => loadXml(asset.source)));
 }
 /** Scale the wrapper, leaving the exported SVG's own dimensions intact. */
 export function FigmaAsset({ screen, name, width, height }: { screen: keyof typeof figmaAssets; name: string; width?: number; height?: number }) {

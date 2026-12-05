@@ -3,7 +3,7 @@ import { useAppearance } from '../theme/AppearanceProvider';
 import '../features/health-connections/backgroundHealth';
 import { Stack, ThemeProvider, DefaultTheme } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { NavigationBar } from 'expo-navigation-bar';
 import * as SystemUI from 'expo-system-ui';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +12,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { AppProviders } from '../providers/AppProviders';
 
 // Hold the native logo until fonts and the first branded layout are ready.
+// The animated scene owns the entrance. Crossfading both marks shows them stacked.
+if (Platform.OS === 'android') SplashScreen.setOptions({ duration: 0 });
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {

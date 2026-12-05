@@ -1,6 +1,14 @@
 # Google sign-in
 
-## Current APK diagnosis - build 11
+## Android configuration error on 5 December 2026
+
+The message “Google sign-in is not configured for this app build” comes from the Android SDK's `DEVELOPER_ERROR` (code 10). Google rejects this combination of app identity and client configuration before issuing an ID token. The Web client embedded in local APK builds 47 and 63 matches the production backend's Google audience.
+
+For the locally signed builds 47 and 63, Android Build Tools verified package `com.arogio.health` and signing SHA-1 `29:AD:41:1A:FD:CA:24:F0:19:14:29:C9:EC:18:7C:F7:DF:6A:17:61`. A project owner can check or add that **Android** OAuth client in [Arogio's Google Auth Platform clients](https://console.cloud.google.com/auth/clients?project=987857172312). Keep the existing debug and EAS clients so those installations can still sign in. This registration also covers later APKs signed with the same key.
+
+For another distributed APK, use Android Build Tools' `apksigner verify --print-certs <apk>` to read its signing SHA-1. For a Google Play install, use the Play Console app signing certificate. Local release builds can use a separate release keystore even when a registered debug keystore is present.
+
+## Historical EAS APK diagnosis - build 11
 
 The shared production APK was rechecked after the reported configuration error:
 

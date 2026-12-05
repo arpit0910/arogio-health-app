@@ -61,8 +61,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#F8FAF7",
-          "image": "./assets/android-icon-foreground.png",
-          "imageWidth": 192,
+          "image": "./assets/splash/arogio-mark.png",
+          "imageWidth": 176,
           "resizeMode": "contain"
         }
       ],
